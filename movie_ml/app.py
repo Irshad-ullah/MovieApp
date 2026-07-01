@@ -15,8 +15,8 @@ except ImportError:
     pass
 
 # Configuration
-TMDB_API_KEY = os.getenv("TMDB_API_KEY", "8d17564edace0f27dbb35f4ff6d4857b")
-TMDB_POPULAR_URL = os.getenv("TMDB_POPULAR_URL", "https://api.themoviedb.org/3/movie/popular")
+TMDB_API_KEY = os.getenv("TMDB_API_KEY", "./env/TMDB_API_KEY")
+TMDB_POPULAR_URL = os.getenv("TMDB_POPULAR_URL", "./env/TMDB_BASE_URL") + "/movie/popular"
 
 
 

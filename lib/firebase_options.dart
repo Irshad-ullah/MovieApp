@@ -47,31 +47,31 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: String.fromEnvironment('FIREBASE_WEB_API_KEY', defaultValue: 'AIzaSyAORo3rPkCq56IppGuhv4IBmwMeriEDI4Y'),
-    appId: String.fromEnvironment('FIREBASE_WEB_APP_ID', defaultValue: '1:33871428682:web:c13382e23e2ce76d763ab3'),
-    messagingSenderId: String.fromEnvironment('FIREBASE_WEB_MESSAGING_SENDER_ID', defaultValue: '33871428682'),
-    projectId: String.fromEnvironment('FIREBASE_WEB_PROJECT_ID', defaultValue: 'movieapp-35491'),
-    authDomain: String.fromEnvironment('FIREBASE_WEB_AUTH_DOMAIN', defaultValue: 'movieapp-35491.firebaseapp.com'),
-    databaseURL: String.fromEnvironment('FIREBASE_WEB_DATABASE_URL', defaultValue: 'https://movieapp-35491-default-rtdb.firebaseio.com'),
-    storageBucket: String.fromEnvironment('FIREBASE_WEB_STORAGE_BUCKET', defaultValue: 'movieapp-35491.firebasestorage.app'),
+    apiKey: String.fromEnvironment('FIREBASE_WEB_API_KEY'),
+    appId: String.fromEnvironment('FIREBASE_WEB_APP_ID'),
+    messagingSenderId: String.fromEnvironment('FIREBASE_WEB_MESSAGING_SENDER_ID'),
+    projectId: String.fromEnvironment('FIREBASE_WEB_PROJECT_ID'),
+    authDomain: String.fromEnvironment('FIREBASE_WEB_AUTH_DOMAIN'),
+    databaseURL: String.fromEnvironment('FIREBASE_WEB_DATABASE_URL'),
+    storageBucket: String.fromEnvironment('FIREBASE_WEB_STORAGE_BUCKET'),
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: String.fromEnvironment('FIREBASE_ANDROID_API_KEY', defaultValue: 'AIzaSyAyeR4TW534wQPAe8ZZxjXwwAafeR7DJe4'),
-    appId: String.fromEnvironment('FIREBASE_ANDROID_APP_ID', defaultValue: '1:33871428682:android:8a90c6b214a9ffee763ab3'),
-    messagingSenderId: String.fromEnvironment('FIREBASE_ANDROID_MESSAGING_SENDER_ID', defaultValue: '33871428682'),
-    projectId: String.fromEnvironment('FIREBASE_ANDROID_PROJECT_ID', defaultValue: 'movieapp-35491'),
-    databaseURL: String.fromEnvironment('FIREBASE_ANDROID_DATABASE_URL', defaultValue: 'https://movieapp-35491-default-rtdb.firebaseio.com'),
-    storageBucket: String.fromEnvironment('FIREBASE_ANDROID_STORAGE_BUCKET', defaultValue: 'movieapp-35491.firebasestorage.app'),
+    apiKey: String.fromEnvironment('FIREBASE_ANDROID_API_KEY'),
+    appId: String.fromEnvironment('FIREBASE_ANDROID_APP_ID'),
+    messagingSenderId: String.fromEnvironment('FIREBASE_ANDROID_MESSAGING_SENDER_ID'),
+    projectId: String.fromEnvironment('FIREBASE_ANDROID_PROJECT_ID'),
+    databaseURL: String.fromEnvironment('FIREBASE_ANDROID_DATABASE_URL'),
+    storageBucket: String.fromEnvironment('FIREBASE_ANDROID_STORAGE_BUCKET'),
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: String.fromEnvironment('FIREBASE_IOS_API_KEY', defaultValue: 'AIzaSyB0VIPDRmSBGn59PxPU0j460Qhf6RtydQo'),
-    appId: String.fromEnvironment('FIREBASE_IOS_APP_ID', defaultValue: '1:33871428682:ios:f72e827522673b73763ab3'),
-    messagingSenderId: String.fromEnvironment('FIREBASE_IOS_MESSAGING_SENDER_ID', defaultValue: '33871428682'),
-    projectId: String.fromEnvironment('FIREBASE_IOS_PROJECT_ID', defaultValue: 'movieapp-35491'),
-    databaseURL: String.fromEnvironment('FIREBASE_IOS_DATABASE_URL', defaultValue: 'https://movieapp-35491-default-rtdb.firebaseio.com'),
-    storageBucket: String.fromEnvironment('FIREBASE_IOS_STORAGE_BUCKET', defaultValue: 'movieapp-35491.firebasestorage.app'),
-    iosBundleId: String.fromEnvironment('FIREBASE_IOS_BUNDLE_ID', defaultValue: 'com.example.movieap'),
+    apiKey: String.fromEnvironment('FIREBASE_IOS_API_KEY'),
+    appId: String.fromEnvironment('FIREBASE_IOS_APP_ID'),
+    messagingSenderId: String.fromEnvironment('FIREBASE_IOS_MESSAGING_SENDER_ID'),
+    projectId: String.fromEnvironment('FIREBASE_IOS_PROJECT_ID'),
+    databaseURL: String.fromEnvironment('FIREBASE_IOS_DATABASE_URL'),
+    storageBucket: String.fromEnvironment('FIREBASE_IOS_STORAGE_BUCKET'),
+    iosBundleId: String.fromEnvironment('FIREBASE_IOS_BUNDLE_ID'),
   );
 }

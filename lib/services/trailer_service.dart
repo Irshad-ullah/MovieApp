@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
-const String tmdbApiKey = "8d17564edace0f27dbb35f4ff6d4857b";
-const String tmdbBaseUrl = "https://api.themoviedb.org/3";
+const String tmdbApiKey = "./env/TMDB_API_KEY";
+const String tmdbBaseUrl = "./env/TMDB_BASE_URL";
 
 class TrailerService {
   //Fetch the official YouTube trailer URL for a movie

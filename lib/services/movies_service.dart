@@ -2,15 +2,11 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class MovieService {
-  static const String apiKey = String.fromEnvironment(
-    'TMDB_API_KEY',
-    defaultValue: '8d17564edace0f27dbb35f4ff6d4857b',
-  );
+  static const String apiKey = String.fromEnvironment('TMDB_API_KEY');
   static const String baseUrl = String.fromEnvironment(
     'TMDB_BASE_URL',
     defaultValue: 'https://api.themoviedb.org/3',
   );
-
 
   // TMDB genre mapping
   static const Map<int, String> genreMap = {
