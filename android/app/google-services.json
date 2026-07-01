@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "33871428682",
+    "firebase_url": "https://movieapp-35491-default-rtdb.firebaseio.com",
+    "project_id": "movieapp-35491",
+    "storage_bucket": "movieapp-35491.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:33871428682:android:8a90c6b214a9ffee763ab3",
+        "android_client_info": {
+          "package_name": "com.example.movieap"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAyeR4TW534wQPAe8ZZxjXwwAafeR7DJe4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
