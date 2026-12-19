@@ -1,5 +1,5 @@
 name: movieap
-description: "A new Flutter project."
+description: "Movie app with Firebase auth, TMDB data and ML recommendations."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: "none" # Remove this line if you wish to publish to pub.dev
@@ -39,19 +39,12 @@ dependencies:
   firebase_database: ^12.1.0
   http: ^1.6.0
   url_launcher: ^6.3.2
-  youtube_player_flutter: ^9.1.3
-  webview_flutter: ^4.13.0
-  dtd: ^4.0.0
-  flutter_lints: ^6.0.0
-  google_fonts: ^6.3.3
-  json_rpc_2: ^4.0.0
-  path: ^1.9.1
-  stack_trace: ^1.12.1
-  web: ^1.1.1
+  youtube_player_iframe: ^6.0.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  flutter_lints: ^6.0.0
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is

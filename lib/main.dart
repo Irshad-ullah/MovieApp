@@ -1,7 +1,8 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/material.dart';
+import 'core/theme.dart';
 import 'firebase_options.dart';
 import 'screens/wrapper.dart';
-import 'package:flutter/material.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,7 +18,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Movie App',
-      theme: ThemeData.dark(),
+      theme: AppTheme.dark,
       home: const Wrapper(), // Wrapper observes auth state
     );
   }

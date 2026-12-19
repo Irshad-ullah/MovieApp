@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'home_screen.dart';
-import 'login_screen.dart';
+import 'auth/login_screen.dart';
+import 'home/home_screen.dart';
 
 class Wrapper extends StatelessWidget {
   const Wrapper({super.key});

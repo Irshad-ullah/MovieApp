@@ -1,73 +1,61 @@
+import os
+import time
+from concurrent.futures import ThreadPoolExecutor
+from typing import Annotated, Dict, List, Optional
 
+import requests
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
-from typing import Dict, List
-import os
-import requests
-from recommendMovie import recommend_movies_knn
+from pydantic import BaseModel, Field
 
-# Load environment variables from .env file
-try:
-    from dotenv import load_dotenv
-    load_dotenv()
-except ImportError:
-    pass
+from recommender import recommend_movies
 
-# Configuration
-TMDB_API_KEY = os.getenv("TMDB_API_KEY", "./env/TMDB_API_KEY")
-TMDB_POPULAR_URL = os.getenv("TMDB_POPULAR_URL", "./env/TMDB_BASE_URL") + "/movie/popular"
+# Configuration (from movie_ml/.env or the process environment)
+load_dotenv()
 
+TMDB_API_KEY = os.getenv("TMDB_API_KEY")
+TMDB_BASE_URL = os.getenv("TMDB_BASE_URL", "https://api.themoviedb.org/3").rstrip("/")
 
+if not TMDB_API_KEY:
+    raise RuntimeError(
+        "TMDB_API_KEY is not set. Add it to movie_ml/.env (see README)."
+    )
 
-GENRES = {
-    28: "Action",
-    12: "Adventure",
-    16: "Animation",
-    35: "Comedy",
-    80: "Crime",
-    99: "Documentary",
-    18: "Drama",
-    10751: "Family",
-    14: "Fantasy",
-    36: "History",
-    27: "Horror",
-    10402: "Music",
-    9648: "Mystery",
-    10749: "Romance",
-    878: "Sci-Fi",
-    10770: "TV Movie",
-    53: "Thriller",
-    10752: "War",
-    37: "Western",
-}
+POPULAR_PAGES = 5            # fallback pool when the client sends no candidates
+CACHE_TTL_SECONDS = 10 * 60  # popular list changes slowly; avoid hitting TMDB per request
+REQUEST_TIMEOUT_SECONDS = 10
 
 app = FastAPI(title="Movie Recommendation ML API")
 
-
-# Enable CORS
-
-origins = [
-    "http://localhost",
-    "http://localhost:3000",
-    "http://127.0.0.1",
-    "http://127.0.0.1:3000",
-    "http://10.0.2.2:3000",  # Android emulator localhost
-]
-
+# The API uses no cookies/auth, so credentials stay off; "*" is then valid CORS.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # you can restrict to your Flutter app URL
-    allow_credentials=True,
-    allow_methods=["*"],  # GET, POST, OPTIONS...
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
 # Request & Response Models
 
+Rating = Annotated[int, Field(ge=1, le=5)]
+
+
+class Candidate(BaseModel):
+    id: str
+    genre_ids: List[int] = []
+    popularity: float = 0.0
+
+
 class RecommendationRequest(BaseModel):
-    user_ratings: Dict[str, int] 
+    user_ratings: Dict[str, Rating]
+    # Movies the client can show. Recommending from the client's own list
+    # guarantees every returned id exists in the app. If omitted, the
+    # server uses TMDB's popular list.
+    candidates: Optional[List[Candidate]] = None
+    top_n: int = Field(10, ge=1, le=50)
 
 
 class RecommendedMovie(BaseModel):
@@ -79,46 +67,120 @@ class RecommendationResponse(BaseModel):
     recommendations: List[RecommendedMovie]
 
 
+# TMDB helpers
 
-# Helper: Fetch TMDB movies
+def _tmdb_get(path: str, **params) -> Dict:
+    try:
+        response = requests.get(
+            f"{TMDB_BASE_URL}{path}",
+            params={"api_key": TMDB_API_KEY, "language": "en-US", **params},
+            timeout=REQUEST_TIMEOUT_SECONDS,
+        )
+    except requests.RequestException as e:
+        raise HTTPException(status_code=502, detail=f"TMDB unreachable: {e}")
+    if response.status_code != 200:
+        raise HTTPException(
+            status_code=502,
+            detail=f"TMDB returned {response.status_code} for {path}",
+        )
+    return response.json()
 
-def fetch_tmdb_movies(pages: int = 2) -> List[Dict]:
+
+_popular_cache: Dict[str, object] = {"movies": None, "fetched_at": 0.0}
+
+
+def fetch_popular_pool(pages: int = POPULAR_PAGES) -> List[Dict]:
+    """TMDB popular movies as candidates, cached for CACHE_TTL_SECONDS."""
+    cached = _popular_cache["movies"]
+    if cached and time.time() - _popular_cache["fetched_at"] < CACHE_TTL_SECONDS:
+        return cached
+
     movies = []
     for page in range(1, pages + 1):
-        response = requests.get(
-            TMDB_POPULAR_URL,
-            params={"api_key": TMDB_API_KEY, "language": "en-US", "page": page},
-        )
-        if response.status_code != 200:
-            raise HTTPException(status_code=500, detail="Failed to fetch movies from TMDB")
-        data = response.json()
-        for m in data.get("results", []):
+        for m in _tmdb_get("/movie/popular", page=page).get("results", []):
             movies.append(
                 {
                     "id": str(m["id"]),
-                    "title": m.get("title", ""),
-                    "genres": [GENRES.get(g, "Unknown") for g in m.get("genre_ids", [])],
-                    "poster_path": m.get("poster_path"),
-                    "overview": m.get("overview", ""),
-                    "popularity": m.get("popularity", 0),
+                    "genre_ids": m.get("genre_ids", []),
+                    "popularity": m.get("popularity", 0.0),
                 }
             )
+    _popular_cache["movies"] = movies
+    _popular_cache["fetched_at"] = time.time()
     return movies
 
 
+# A movie's genres never change, so this cache needs no expiry.
+_genre_cache: Dict[str, List[int]] = {}
 
-# Recommendation Endpoint
+
+def _fetch_movie_genre_ids(movie_id: str) -> Optional[List[int]]:
+    try:
+        details = _tmdb_get(f"/movie/{movie_id}")
+    except HTTPException:
+        return None  # skip this rating rather than fail the whole request
+    return [g["id"] for g in details.get("genres", [])]
+
+
+def resolve_rated_genres(
+    rated_ids: List[str], known: Dict[str, List[int]]
+) -> Dict[str, List[int]]:
+    """Genre ids for every rated movie: from the candidates if present,
+    otherwise looked up on TMDB (in parallel, cached)."""
+    missing = [
+        mid for mid in rated_ids if mid not in known and mid not in _genre_cache
+    ]
+    if missing:
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            for mid, genres in zip(missing, pool.map(_fetch_movie_genre_ids, missing)):
+                if genres is not None:
+                    _genre_cache[mid] = genres
+
+    resolved = {}
+    for mid in rated_ids:
+        genres = known.get(mid) or _genre_cache.get(mid)
+        if genres:
+            resolved[mid] = genres
+    return resolved
+
+
+def _dedupe(movies: List[Dict]) -> List[Dict]:
+    seen, unique = set(), []
+    for m in movies:
+        if m["id"] not in seen:
+            seen.add(m["id"])
+            unique.append(m)
+    return unique
+
+
+# Endpoints
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
 
 @app.post("/recommend", response_model=RecommendationResponse)
 def recommend(request: RecommendationRequest):
-    # Fetch latest movies from TMDB
-    movies = fetch_tmdb_movies(pages=2)
+    if request.candidates is not None:
+        pool = [c.model_dump() for c in request.candidates]
+    else:
+        pool = fetch_popular_pool()
+    pool = _dedupe(pool)
 
-    # If user has not rated any movie, return top popular movies
+    # No ratings yet: most popular movies
     if not request.user_ratings:
-        recommendations = [{"movie_id": m["id"], "score": 0.0} for m in movies[:10]]
-        return {"recommendations": recommendations}
+        popular = sorted(pool, key=lambda m: m["popularity"], reverse=True)
+        return {
+            "recommendations": [
+                {"movie_id": m["id"], "score": 0.0} for m in popular[: request.top_n]
+            ]
+        }
 
-    # Get recommendations from ML module
-    recommendations = recommend_movies_knn(movies, request.user_ratings, top_n=10)
+    known = {m["id"]: m["genre_ids"] for m in pool}
+    rated_genres = resolve_rated_genres(list(request.user_ratings), known)
+
+    recommendations = recommend_movies(
+        pool, request.user_ratings, rated_genres, top_n=request.top_n
+    )
     return {"recommendations": recommendations}

@@ -61,11 +61,34 @@ ENV/
 **/__pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
+.coverage
+htmlcov/
+
+# Personal files in movie_ml (not part of the app)
 /movie_ml/ML_Book/
 /movie_ml/check_installed.py
 
-
-# Local Environment Variables
+# Local environment variables / secrets (templates are committed)
 .env
 .env.*
+!.env.example
+!.env.example.json
 
+# Firebase config files with API keys: download your own from the
+# Firebase console (see README)
+**/google-services.json
+**/GoogleService-Info.plist
+firebase-debug.log
+database-debug.log
+.firebase/
+
+# Android / iOS signing keys
+*.jks
+*.keystore
+**/android/key.properties
+*.p12
+*.mobileprovision
+
+# Test scripts (kept locally, not pushed)
+/test/
+/movie_ml/test_recommender.py
